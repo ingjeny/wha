@@ -1,0 +1,65 @@
+version: "3.9"
+
+services:
+  evolution-api:
+    image: evoapicloud/evolution-api:v2.3.4
+    container_name: evolution-api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      AUTHENTICATION_API_KEY: "alianxa2025"
+      SERVER_URL: "http://50.28.103.119:8080"
+
+      # ---- DB ----
+      DATABASE_ENABLED: "true"
+      DATABASE_PROVIDER: "postgresql"
+      DATABASE_CONNECTION_URI: "postgresql://evolutionuser:Alianxagroup2025%3F@postgres:5432/evolutiondb?schema=public"
+
+      # ---- Redis ----
+      REDIS_ENABLED: "true"
+      REDIS_HOST: "redis"
+      REDIS_PORT: "6379"
+
+      LOG_LEVEL: "info"
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./evolution-api-data:/app/data
+    deploy:
+      resources:
+        limits:
+          cpus: "0.80"
+          memory: "900M"
+        reservations:
+          memory: "256M"
+    networks:
+      - evolution-network
+
+  postgres:
+    image: postgres:13
+    container_name: evolution-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: evolutiondb
+      POSTGRES_USER: evolutionuser
+      POSTGRES_PASSWORD: "Alianxagroup2025?"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - evolution-network
+
+  redis:
+    image: redis:alpine
+    container_name: evolution-redis
+    restart: unless-stopped
+    networks:
+      - evolution-network
+
+volumes:
+  postgres_data:
+
+networks:
+  evolution-network:
+    driver: bridge
